@@ -1,0 +1,25 @@
+in in --T 300
+out out --T 300
+out_back50 out_back --T 300
+off off --T 300
+g10_in in --dx 0.1 --T 300
+g10_out out --dx 0.1 --T 300
+g10_outback out_back --dx 0.1 --T 300
+g10_inback in_back --dx 0.1 --T 300
+g10_outback100 out_back --back 1.0 --dx 0.1 --T 300
+g10_outtop out_top --dx 0.1 --T 300
+g10_intop in_top --dx 0.1 --T 300
+q3_in in --Q 0.3 --dx 0.1 --T 300
+q3_out out --Q 0.3 --dx 0.1 --T 300
+q3_outback out_back --Q 0.3 --dx 0.1 --T 300
+q8_in in --Q 0.8 --dx 0.1 --T 300
+q8_out out --Q 0.8 --dx 0.1 --T 300
+q8_outback out_back --Q 0.8 --dx 0.1 --T 300
+v100_in in --vao 1.0 --dx 0.1 --T 300
+v100_out out --vao 1.0 --dx 0.1 --T 300
+v100_outback out_back --vao 1.0 --dx 0.1 --T 300
+in_back50 in_back --T 300
+out_top out_top --T 300
+g33_in in --dx 0.03333 --T 60 --cfl 0.5
+g33_out out --dx 0.03333 --T 60 --cfl 0.5
+g33_outback out_back --dx 0.03333 --T 60 --cfl 0.5

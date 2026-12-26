@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ventilador na janela</title>
+<meta name="claude:search" content="Simulação de fluidos de um quarto quente com porta fechada e uma janela. Compara o ventilador soprando para dentro, soprando para fora, afastado da janela e inclinado para o teto, com um player para cada teste mostrando o quarto em cores de temperatura, gráficos e recomendação prática. CFD, ventilação, exaustor.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,600;112,750&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0d12);--ink:light-dark(#2a1118,#fbeae4);--mut:light-dark(#6d4f57,#cfaeb0);--hot:#d9381e;--ln:light-dark(#ead9d5,#4a2a32);--in:light-dark(#c2410c,#fb8a4c);--out:light-dark(#1d5fa8,#7ab8f5);--back:light-dark(#0b7a75,#4fd1c5);--off:light-dark(#857078,#a98d93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:clamp(28px,4vw,56px) max(4vw,16px)}section>*,header>*{max-width:1240px;margin-inline:auto}
+header{background:#3a0f1a;color:#fff1ea}h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 auto .35em;font-weight:750;font-stretch:112%;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.12;margin:0 auto .5em;font-weight:750;font-stretch:112%;text-wrap:balance}h3{margin:0;font-size:18px;font-weight:600}
+p{max-width:70ch}section>p{max-width:1240px;padding-right:max(0px,calc(100% - 70ch))}header>p{margin:0 auto 1.4em;max-width:1240px;font-size:18px}p.w{max-width:1240px}p.w>span{display:block;max-width:72ch}
+.rooms,.rooms2,.rooms3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}figure{margin:0}canvas{display:block;width:100%;background:#1c060c;border-radius:4px}
+figcaption{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:0 0 6px}figcaption b{font-weight:600;font-size:17px}figcaption span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctl{display:flex;gap:16px;align-items:center;margin-top:18px;flex-wrap:wrap}.ctl button{min-height:44px;padding:0 20px;font:600 16px Archivo,sans-serif;border:0;border-radius:4px;background:#ffcfb8;color:#3a0f1a;cursor:pointer}
+:focus-visible{outline:3px solid #ff8a5c;outline-offset:2px}
+.pl{display:flex;align-items:center;gap:10px;margin-top:8px}.pl button{flex:none;width:44px;height:44px;border:0;border-radius:4px;background:#ffcfb8;color:#3a0f1a;cursor:pointer;display:grid;place-items:center}section .pl button{background:#3a0f1a;color:#fff1ea}.pl svg{width:18px;height:18px}.pl path{fill:currentColor}.pl input{flex:1;height:44px;accent-color:#ff8a5c;cursor:pointer}.pl output{flex:none;font-size:14px;font-variant-numeric:tabular-nums}canvas{cursor:pointer}
+.key{display:flex;align-items:center;gap:10px;font-size:14px;flex:0 1 270px}.key i{flex:1;height:12px;border-radius:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}
+.bar{display:grid;grid-template-columns:minmax(0,11.5em) 1fr;gap:4px 14px;align-items:center;margin:10px 0}.bar i{display:block;height:26px;border-radius:0 3px 3px 0}.bar div{display:flex;align-items:center;gap:10px}.bar b{white-space:nowrap;font-variant-numeric:tabular-nums}
+svg{display:block;width:100%;height:320px}svg text{font:14px Archivo,sans-serif;fill:var(--mut)}
+.do{background:#d9381e;color:#fff}.do ol{margin-block:0;padding-left:1.2em;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px clamp(28px,4vw,56px);font-size:17px}.do li::marker{font-weight:750}.do li b{display:block;font-size:19px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--ln)}th:first-child,td:first-child{text-align:left}th{font-weight:600}td b{color:var(--hot)}:root[data-theme=dark] td b{color:#ff9d7a}
+small,.n{font-size:14px;color:var(--mut)}.sep{border-top:1px solid var(--ln)}a{color:inherit}
+@media(max-width:640px){.two,.do ol{grid-template-columns:1fr}.rooms,.rooms2,.rooms3{grid-template-columns:minmax(0,1fr);gap:22px}figcaption{display:block}figcaption b{font-size:14px;display:block;line-height:1.25}figcaption span{font-size:13px}.bar{grid-template-columns:1fr}table{font-size:13px}th,td{padding:8px 4px}}
+</style></head><body>
+<header>
+<h1>Neste quarto, o melhor foi virar o ventilador para fora, a meio metro da janela</h1>
+<p>Quarto a 32 °C, rua a 24 °C, porta fechada. Depois de 5 minutos, essa posição deixou o quarto a 27,1 °C na simulação. Com o ventilador colado na janela, deu 27,6 °C soprando para fora e 28,1 °C soprando para dentro.</p>
+<div class="rooms"></div>
+<div class="ctl"><button id="todos">Tocar os quatro juntos</button><div class="key">24 °C<i></i>32 °C</div></div>
+</header>
+<section class="two">
+<div><h2>Quanto ar novo entra de verdade</h2><p class="n">Descontado o ar que sai e volta no próprio vão. Média dos primeiros 3 minutos, malha de 5 cm.</p><div id="b-troca"></div></div>
+<div><h2>Vento que chega na cama</h2><p class="n">Velocidade média sobre a cama, no fim da simulação. Para se refrescar na hora, vento no corpo também conta.</p><div id="b-vento"></div></div>
+</section>
+<section class="sep">
+<h2>Quanto do ar quente original ainda está no quarto</h2><div id="leg" class="n" style="line-height:2"></div><svg id="curva" role="img" aria-label="Curvas da fração de ar original do quarto ao longo de 5 minutos"></svg>
+</section>
+<section class="sep two">
+<div><h2>Por que funciona</h2><p>Com a porta fechada, todo ar que sai precisa ser reposto pela mesma janela. Ventilador nenhum muda isso.</p><p>Afastado meio metro, o jato arrasta o ar quente do quarto junto com ele e ocupa parte do vão. O ar fresco entra pelo espaço que sobra. Colado na janela e virado para fora, o ventilador puxa de volta parte do ar da rua que acabou de entrar.</p></div>
+<div><h2>Por que "para dentro" esquenta mais</h2><p>Com o ventilador na janela, os dois sentidos trocam quase o mesmo ar: a diferença de 15% da malha de 5 cm sumiu na malha mais fina. Mesmo assim, "para dentro" terminou 0,5 °C mais quente em 5 minutos. Uma hipótese é que o jato puxe mais calor das paredes, que seguem a 32 °C. A simulação não isolou essa causa.</p><p>Se a ideia é sentir vento na cama, "para dentro" continua sendo uma boa escolha.</p></div>
+</section>
+<section class="sep" id="teto">
+<h2>E com o ventilador virado para o teto?</h2>
+<p>Não esfriou mais. Inclinado 30°, o quarto terminou praticamente igual ao jato reto: 28,2 °C contra 28,1 °C. A 45° ficou em 29,0 °C e a 60° em 29,5 °C.</p>
+<div class="rooms2"></div>
+<div class="two" style="margin-top:28px"><div><h3>Ar novo</h3><div id="t-troca"></div></div><div><h3>Vento na cama</h3><div id="t-vento"></div></div></div>
+<p>O ar fresco sobe, corre pelo teto, desce pela parede do fundo e volta passando pela cama. Por isso venta mais nela a 30° e 45°. No caminho, o ar encosta no teto e nas paredes, que na simulação ficam sempre a 32 °C, e chega mais quente. Se o seu teto for mais frio que isso, a desvantagem diminui.</p>
+<p class="n">Os 10% a mais de ar novo a 30° são pequenos demais para afirmar que é um ganho real. Na conferência em malha fina, só no primeiro minuto, 45° trocou o mesmo ar que o reto e ficou 0,3 °C mais quente.</p>
+
+</section>
+<section class="sep">
+<h2>Outras posições testadas</h2>
+<p>Afastado e virado para dentro, o ventilador quase não renova o ar. No alto da janela e virado para fora, deu praticamente o mesmo que apoiado no peitoril: 27,6 °C em 5 minutos.</p>
+<div class="rooms3"></div>
+</section>
+<section class="do">
+<h2>O que fazer no seu quarto</h2>
+<ol><li><b>Para esfriar o quarto</b>Ventilador virado para fora, a uns 50 cm da janela, na altura do vão. Na malha de 10 cm, 50 cm e 1 m deram quase o mesmo: 27,4 e 27,3 °C.</li><li><b>Para dormir com vento</b>Ventilador na janela, virado para dentro. Evite deixá-lo afastado e virado para dentro: nesse teste ele renovou pouquíssimo ar.</li><li><b>Não vede o resto da janela</b>Com a porta fechada, o ar precisa desse espaço para entrar ou sair.</li><li><b>Só com a rua mais fresca</b>Se lá fora estiver mais quente que dentro, trocar o ar esquenta o quarto.</li></ol>
+</section>
+<section>
+<h2>Quando o vencedor muda</h2>
+<p>Ar novo em m³/h, com o maior valor de cada linha em destaque. As linhas de baixo usam a malha de 10 cm, mais rápida e menos precisa.</p>
+<table><thead><tr><th>Teste</th><th>Para dentro</th><th>Para fora</th><th>Para fora, 50 cm</th></tr></thead><tbody id="sens"></tbody></table>
+<p>Com a janela bem mais larga, "para dentro" troca mais ar. Ainda assim o quarto terminou mais fresco com o ventilador afastado e virado para fora: 28,0 °C contra 28,6 °C.</p>
+</section>
+<section class="sep two">
+<div><h2>Um experimento real aponta para o mesmo lado</h2><p>A Universidade de Ciências de Tóquio mediu com CO₂ uma sala com abertura de um lado só e o ventilador virado para fora. Trocas de ar por hora:</p>
+<table><tbody><tr><td>Sem ventilador</td><td>0,89</td></tr><tr><td>Na abertura</td><td>2,80</td></tr><tr><td>40 cm para dentro da sala</td><td><b>3,19</b></td></tr><tr><td>80 cm para dentro da sala</td><td>2,85</td></tr><tr><td>40 cm para fora da sala</td><td>1,72</td></tr></tbody></table>
+<p>O estudo também cita uma simulação prévia em que "para fora" ventilou melhor que "para dentro". A abertura lá era uma porta, e a sala era maior. <a href="https://www.jstage.jst.go.jp/article/shasetaikai/2021.4/0/2021.4_33/_pdf">Tsuchihashi e outros, 2021 (em japonês)</a>.</p></div>
+<div><h2>Como foi feito e o que é suposição</h2><p>Simulação 3D do ar, com cerca de 660 mil células de 5 cm, incluindo um pedaço da rua. Os quadros mostram o corte no meio da janela.</p>
+<p><b>Suposto, não medido:</b> quarto de 4 × 3 × 2,6 m, vão de 60 cm × 1 m, ventilador de 40 cm passando 0,5 m³/s, paredes sempre a 32 °C e rua sem vento. Fabricantes anunciam de 0,9 a 1,4 m³/s para esse tamanho, número que pode incluir ar arrastado em volta da hélice.</p>
+<p><b>Conferido:</b> o ar que entra é igual ao que sai, e a vazão com o ventilador desligado ficou próxima da fórmula clássica. Uma malha mais fina, de 3,3 cm e 2,2 milhões de células, rodou só o primeiro minuto. Nele, o ventilador a 50 cm trocou 18% mais ar que "para dentro" e 16% mais que "para fora", e ficou 0,5 °C mais fresco que ambos. Entre esses dois, deu empate.</p>
+<p><b>Fora do modelo:</b> móveis, pessoas, cortina, grade, giro do jato e vento. Vento na rua pode inverter o resultado.</p></div>
+</section>
+
+<script src="dados.js"></script>
+<script>{
+const $=q=>document.querySelector(q),K=[['in','Soprando para dentro','--in'],['out','Soprando para fora','--out'],['out_back50','Para fora, a 50 cm da janela','--back'],['off','Desligado','--off']];
+const br=(v,d=1)=>v.toFixed(d).replace('.',',');
+// 24 C azul -> 32 C vermelho
+const st=[[0,20,60,140],[.25,60,140,205],[.5,240,225,190],[.75,240,130,60],[1,190,25,25]],pal=new Uint8Array(256*3);
+for(let n=0;n<255;n++){const x=n/254;let i=0;while(i<3&&x>st[i+1][0])i++;const a=st[i],b=st[i+1],f=(x-a[0])/(b[0]-a[0]);for(let c=0;c<3;c++)pal[n*3+c]=a[c+1]+(b[c+1]-a[c+1])*f}
+pal.set([46,18,26],255*3);
+$('.key i').style.background='linear-gradient(90deg,'+st.map(s=>`rgb(${s.slice(1)}) ${s[0]*100}%`)+')';
+const dec=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new C(u.buffer)};
+const card=(q,L,pre)=>$(q).innerHTML=L.map(k=>`<figure><figcaption><b>${k[1]}</b><span id="r-${pre+k[0]}"></span></figcaption><canvas id="c-${pre+k[0]}" role="img" aria-label="Corte do quarto: ${k[1]}"></canvas><div class="pl"><button id="p-${pre+k[0]}"></button><input id="s-${pre+k[0]}" type="range" min="0" max="298" step="1" aria-label="Tempo: ${k[1]}"><output id="o-${pre+k[0]}"></output></div></figure>`).join('');
+card('.rooms',K,'');
+const K2=[['in','Reto','--in'],['up30','Inclinado 30°','--back'],['up45','Inclinado 45°','--out'],['up60','Inclinado 60°','--off']];
+card('.rooms2',K2,'t');
+const K3=[['in_back50','Para dentro, a 50 cm da janela'],['out_top','Para fora, no alto da janela']];card('.rooms3',K3,'');
+const R=[...K.map(k=>[k[0],k[0]]),...K2.map(k=>[k[0],'t'+k[0]]),...K3.map(k=>[k[0],k[0]])].map(([n,id])=>{const d=D[n],c=$('#c-'+id),g=c.getContext('2d'),o=document.createElement('canvas');o.width=d.nx;o.height=d.nz;
+ c.width=d.nx*7;c.height=d.nz*7;const og=o.getContext('2d');
+ return{n,id,d,nome:c.getAttribute('aria-label').slice(17),t:60,on:false,novo:true,vis:true,c,g,o,og,im:og.createImageData(d.nx,d.nz),T:dec(d.T,Uint8Array),V:dec(d.V,Int8Array),P:Array.from({length:260},()=>({a:0,q:[]}))}});
+const vel=(r,f,x,z)=>{const d=r.d,mx=d.nx/2,mz=d.nz/2,i=x/2|0,k=z/2|0;if(i<0||k<0||i>=mx||k>=mz)return null;const s=f*2*mx*mz,m=i*mz+k,q=v=>Math.sign(v)*(v/127)**2*6;return[q(r.V[s+m]),q(r.V[s+mx*mz+m])]};
+const draw=(r,t,adv)=>{const d=r.d,f=Math.min(d.nt-1,t/d.dt|0),s=f*d.nx*d.nz,I=r.im.data;
+ for(let i=0;i<d.nx;i++)for(let k=0;k<d.nz;k++){const v=r.T[s+i*d.nz+k],p=((d.nz-1-k)*d.nx+i)*4;I[p]=pal[v*3];I[p+1]=pal[v*3+1];I[p+2]=pal[v*3+2];I[p+3]=255}
+ r.og.putImageData(r.im,0,0);const g=r.g,W=r.c.width,H=r.c.height,q=W/d.nx;g.imageSmoothingEnabled=true;g.drawImage(r.o,0,0,W,H);
+ g.lineCap='round';for(const p of r.P){if(adv||!p.q.length){if(p.a<=0||!p.q.length){p.x=Math.random()*d.nx;p.z=Math.random()*d.nz;p.a=20+Math.random()*50;p.q=[]}
+   const v=vel(r,f,p.x,p.z);if(!v||r.T[s+(p.x|0)*d.nz+(p.z|0)]===255){p.a=0;p.q=[];continue}
+   p.q.push([p.x,p.z]);if(p.q.length>9)p.q.shift();p.x+=v[0]*.05*20*.7;p.z+=v[1]*.05*20*.7;p.a--}
+  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.6;g.beginPath();p.q.forEach((a,i)=>g[i?'lineTo':'moveTo'](a[0]*q,H-a[1]*q));g.stroke()}
+ // ventilador e rotulos
+ const px=x=>(x-d.x0)/.05*q,pz=z=>H-z/.05*q;if(r.n!=='off'){const zc=r.n==='out_top'?1.85:1.35,x=px(d.back?.5:-.075),up=r.n.startsWith('up')?+r.n.slice(2):0;g.fillStyle='#fff';g.save();g.translate(x,pz(zc));g.rotate(-up*Math.PI/180);g.translate(-x,-pz(zc));g.beginPath();g.ellipse(x,pz(zc),5,.2/.05*q,0,0,7);g.fill();const e=r.n.startsWith('in')||up?1:-1;g.beginPath();g.moveTo(x+e*34,pz(zc));g.lineTo(x+e*12,pz(zc)-13);g.lineTo(x+e*12,pz(zc)+13);g.fill();g.restore();
+  if(d.back){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(x,pz(zc-.2));g.lineTo(x,pz(0));g.stroke()}}
+ g.fillStyle='#fff';g.font='600 20px Archivo,sans-serif';g.shadowColor='#0008';g.shadowBlur=6;g.fillText('rua',14,28);g.fillText('quarto',px(3.2),28);g.shadowBlur=0;
+ const i=Math.min(d.Tm.length-1,t/5|0);$('#r-'+r.id).textContent=`${br(d.Tm[i])} °C, ${Math.round((1-d.C[i])*100)}% do ar trocado`};
+const ico={0:'<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2l12 7-12 7z"/></svg>',1:'<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg>'};
+const show=(r,a)=>{draw(r,r.t,a);$('#s-'+r.id).value=r.t;$('#o-'+r.id).value=`${r.t/60|0}:${String(r.t%60|0).padStart(2,'0')} / 5:00`};
+const Q=R.slice(0,4),set=(r,on)=>{if(on&&(r.novo||r.t>=298)){r.t=0;r.P.forEach(p=>{p.a=0;p.q=[]})}if(on)r.novo=false;r.on=on;const b=$('#p-'+r.id);b.innerHTML=ico[+on];b.setAttribute('aria-label',(on?'Pausar: ':'Tocar: ')+r.nome);$('#todos').textContent=Q.every(q=>q.on)?'Pausar os quatro':'Tocar os quatro juntos';show(r,false)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{const r=R.find(r=>r.c===e.target);r.vis=e.isIntersecting}));
+for(const r of R){for(let i=0;i<9;i++)draw(r,r.t,true);set(r,false);io.observe(r.c);const go=()=>set(r,!r.on);$('#p-'+r.id).onclick=go;r.c.onclick=go;
+ $('#s-'+r.id).oninput=e=>{r.novo=false;r.t=+e.target.value;show(r,true)}}
+$('#todos').onclick=()=>{const on=!Q.every(q=>q.on);Q.forEach(r=>{if(on)r.novo=true;set(r,on)})};
+let last=0;const loop=n=>{if(n-last>40){const dt=Math.min(300,n-last)/100;last=n;for(const r of R)if(r.on){r.t=Math.min(298,r.t+dt);if(r.t>=298)set(r,false);else if(r.vis)show(r,true)}}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+const bars=(q,f,u,d,L=K)=>{const m=Math.max(...L.map(k=>f(S[k[0]])));$(q).innerHTML=L.map(k=>{const v=f(S[k[0]]);return`<div class="bar"><span>${k[1]}</span><div><i style="width:${v/m*72}%;background:var(${k[2]})"></i><b>${br(v,d)} ${u}</b></div></div>`}).join('')};
+bars('#b-troca',o=>o.Q*3600,'m³/h',0);bars('#b-vento',o=>o.vcama,'m/s',2);bars('#t-troca',o=>o.Q*3600,'m³/h',0,K2);bars('#t-vento',o=>o.vcama,'m/s',2,K2);
+const sv=$('#curva'),line=()=>{const W=sv.clientWidth,H=320,l=44,b=30,x=v=>l+v/300*(W-l-12),y=v=>12+(1-v)*(H-b-12);let h='';
+ for(const v of[0,.25,.5,.75,1])h+=`<path d="M${l} ${y(v)}H${W-12}" stroke="var(--ln)"/><text x="${l-8}" y="${y(v)+5}" text-anchor="end">${v*100}%</text>`;
+ for(let m=0;m<=5;m++)h+=`<text x="${x(m*60)}" y="${H-6}" text-anchor="${m==5?'end':'middle'}">${m} min</text>`;
+ for(const k of K)h+=`<path d="M${D[k[0]].C.map((v,i)=>x(i*5).toFixed(1)+' '+y(v).toFixed(1)).join('L')}" fill="none" stroke="var(${k[2]})" stroke-width="3"/>`;sv.innerHTML=h};
+const ro=new ResizeObserver(line);ro.observe(sv);
+$('#leg').innerHTML=K.map(k=>`<span style="white-space:nowrap"><i style="display:inline-block;width:18px;height:4px;vertical-align:middle;background:var(${k[2]})"></i> ${k[1]}</span>`).join(' &nbsp; ');
+const G=[['Caso principal, malha de 5 cm','in','out','out_back50'],['Malha de 10 cm','g10_in','g10_out','g10_outback'],['Ventilador fraco (0,3 m³/s)','q3_in','q3_out','q3_outback'],['Ventilador forte (0,8 m³/s)','q8_in','q8_out','q8_outback'],['Vão da janela com 1 m de largura','v100_in','v100_out','v100_outback']];
+$('#sens').innerHTML=G.map(([n,...a])=>{const v=a.map(k=>S[k]?S[k].Q*3600:0),m=Math.max(...v);return`<tr><td>${n}</td>${v.map(q=>`<td>${q===m?'<b>':''}${Math.round(q)}${q===m?'</b>':''}</td>`).join('')}</tr>`}).join('');
+}</script></body></html>

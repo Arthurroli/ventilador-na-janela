@@ -1,0 +1,4 @@
+up30 in_up --ang 30 --T 300
+up45 in_up --ang 45 --T 300
+up60 in_up --ang 60 --T 300
+g33_up45 in_up --ang 45 --dx 0.03333 --T 60 --cfl 0.5

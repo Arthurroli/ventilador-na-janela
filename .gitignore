@@ -1,0 +1,21 @@
+# so entra o que esta listado aqui
+/*
+!/.gitignore
+!/README.md
+!/index.html
+!/animacao.gif
+!/ventilador na janela - whatsapp.mp4
+!/pagina/
+!/fonte/
+/fonte/*
+!/fonte/sim.py
+!/fonte/analise.py
+!/fonte/exportar.py
+!/fonte/juntar.py
+!/fonte/video.py
+!/fonte/rodar_lote.sh
+!/fonte/lote.txt
+!/fonte/lote_teto.txt
+!/resultados/
+/resultados/*
+!/resultados/tabela.txt
