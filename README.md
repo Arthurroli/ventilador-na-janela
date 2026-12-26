@@ -2,6 +2,8 @@
 
 Simulação de fluidos (CFD 3D) de um quarto quente, com a porta fechada e uma só janela.
 
+**[Abrir o estudo animado](https://arthurroli.github.io/ventilador-na-janela/)**
+
 ![Quartos animados com a temperatura do ar](animacao.gif)
 
 ## Resultado
